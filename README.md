@@ -1,6 +1,30 @@
 # Victure PC530 — Home Assistant
 
-Integrazione custom per la telecamera **Victure PC530** in Home Assistant, con una **card Lovelace dedicata** (`custom:victure-card`) servita direttamente dall'integrazione (nessuna risorsa da aggiungere a mano).
+[![hacs][hacs-shield]][hacs-link]
+[![GitHub Release][release-shield]][release-link]
+[![License][license-shield]][license-link]
+![Stars][stars-shield]
+![Forks][forks-shield]
+![Maintained][maintained-shield]
+
+Integrazione custom per la telecamera **Victure PC530** in Home Assistant, con una **card
+Lovelace dedicata** (`custom:victure-card`) servita direttamente dall'integrazione (nessuna
+risorsa da aggiungere a mano).
+
+## ⚡ Installazione rapida
+
+**Integrazione (via HACS):**
+
+[![Apri in HACS][my-hacs-badge]][my-hacs-link]
+
+**Add-on del bridge (via Add-on Store):**
+
+[![Aggiungi repository add-on][my-addon-badge]][my-addon-link]
+
+> I pulsanti aprono **il tuo** Home Assistant e precaricano questo repository. Per l'integrazione:
+> premi il pulsante → HACS lo aggiunge (categoria *Integration*) → installa → riavvia → aggiungi
+> l'integrazione **Victure PC530**. Per l'add-on: premi il pulsante → aggiunge il repository
+> all'Add-on Store → installa **Victure PC530 Bridge**.
 
 ## Cosa offre
 
@@ -87,12 +111,12 @@ stream vengono precompilati automaticamente** leggendo le opzioni dell'add-on: t
 
 ## Installazione (HACS — repository personalizzato)
 
-1. In Home Assistant: **HACS → menu (⋮) → Repository personalizzati**.
+1. In Home Assistant: **HACS → menu (⋮) → Repository personalizzati** (o usa il pulsante in alto).
 2. Incolla l'URL di questo repository e scegli categoria **Integration**.
 3. Cerca **Victure PC530** in HACS e installalo.
 4. Riavvia Home Assistant.
 5. **Impostazioni → Dispositivi e servizi → Aggiungi integrazione → Victure PC530**
-   e inserisci host, porta, token e URL dello stream del bridge.
+   e inserisci host, porta, token e URL dello stream del bridge (precompilati se usi l'add-on).
 
 ## Uso della card
 
@@ -106,6 +130,26 @@ camera: camera.victure
 Opzioni principali: `title`, `collapsible`, `collapsed: [...]`, `hide: [...]`,
 `switch_style`, `select_style`, `position_style`, `graph_style`.
 
+## ⭐ Storico stelle
+
+[![Star History Chart](https://api.star-history.com/svg?repos=Itstommy10/ha-victure-pc530&type=Date)](https://star-history.com/#Itstommy10/ha-victure-pc530&Date)
+
 ## Licenza
 
-MIT — vedi [LICENSE](LICENSE).
+MIT — vedi [LICENSE](LICENSE). Il bridge incluso nell'add-on è di Zarko Nebrigic
+([victure-local](https://github.com/zrre/victure-local), MIT) — vedi [NOTICE](victure-bridge/NOTICE).
+
+<!-- Badge -->
+[hacs-shield]: https://img.shields.io/badge/HACS-Custom-41BDF5.svg
+[hacs-link]: https://github.com/hacs/integration
+[release-shield]: https://img.shields.io/github/v/release/Itstommy10/ha-victure-pc530?display_name=tag
+[release-link]: https://github.com/Itstommy10/ha-victure-pc530/releases
+[license-shield]: https://img.shields.io/github/license/Itstommy10/ha-victure-pc530
+[license-link]: ./LICENSE
+[stars-shield]: https://img.shields.io/github/stars/Itstommy10/ha-victure-pc530?style=flat
+[forks-shield]: https://img.shields.io/github/forks/Itstommy10/ha-victure-pc530?style=flat
+[maintained-shield]: https://img.shields.io/maintenance/yes/2026
+[my-hacs-badge]: https://my.home-assistant.io/badges/hacs_repository.svg
+[my-hacs-link]: https://my.home-assistant.io/redirect/hacs_repository/?owner=Itstommy10&repository=ha-victure-pc530&category=integration
+[my-addon-badge]: https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg
+[my-addon-link]: https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FItstommy10%2Fha-victure-pc530
