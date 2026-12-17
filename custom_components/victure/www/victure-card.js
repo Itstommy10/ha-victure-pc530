@@ -38,7 +38,7 @@ class VictureCard extends HTMLElement {
     this._config = Object.assign({
       collapsible: true,
       collapsed: ["impostazioni", "zona", "orari", "posizioni", "grafico", "parla"],
-      hide: [], columns: 1, camera_height: "", max_width: "520px",
+      hide: [], columns: 1, camera_height: "", max_width: "none",
       switch_style: "chip", select_style: "dropdown", position_style: "buttons", graph_style: "timeline",
     }, config);
     this._built = false;
@@ -166,9 +166,12 @@ class VictureCard extends HTMLElement {
     head.innerHTML = `<ha-icon icon="${icon}"></ha-icon><span>${title}</span>` + (collapsible ? `<ha-icon class="chev" icon="mdi:chevron-down"></ha-icon>` : "");
     const body = document.createElement("div");
     body.className = "body";
+    const inner = document.createElement("div");
+    inner.className = "bodyinner";
+    body.appendChild(inner);
     if (collapsible) head.addEventListener("click", () => sec.classList.toggle("collapsed"));
     sec.appendChild(head); sec.appendChild(body);
-    return { sec, body };
+    return { sec, body: inner };
   }
 
   _build() {
@@ -199,15 +202,18 @@ class VictureCard extends HTMLElement {
         .ptz ha-icon{--mdc-icon-size:22px;color:#fff;background:rgba(0,0,0,.45);border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer}
         .ptz ha-icon:active{background:rgba(255,255,255,.3)}
         .u{grid-area:1/2}.l{grid-area:2/1}.c{grid-area:2/2}.r{grid-area:2/3}.d{grid-area:3/2}
-        .section{border-top:1px solid var(--divider-color)}
-        .sect{display:flex;align-items:center;gap:8px;padding:10px var(--v-pad);font-size:.82rem;text-transform:uppercase;letter-spacing:.4px;color:var(--secondary-text-color)}
-        .sect ha-icon{--mdc-icon-size:18px}
+        .section{border:1px solid var(--divider-color);border-radius:14px;margin:8px var(--v-pad);overflow:hidden;background:var(--ha-card-background,var(--card-background-color))}
+        .sect{display:flex;align-items:center;gap:10px;padding:13px 14px;font-size:.92rem;font-weight:600;letter-spacing:.2px;color:var(--primary-text-color)}
+        .sect ha-icon{--mdc-icon-size:20px;color:var(--secondary-text-color)}
         .sect span{flex:1}
-        .collapsible .sect{cursor:pointer}
-        .chev{transition:transform .18s ease}
+        .collapsible .sect{cursor:pointer;transition:background .15s}
+        .collapsible .sect:hover{background:color-mix(in srgb,var(--primary-color) 7%,transparent)}
+        .chev{transition:transform .25s cubic-bezier(.4,0,.2,1);color:var(--secondary-text-color)}
         .collapsed .chev{transform:rotate(-90deg)}
-        .body{padding:0 0 10px}
-        .collapsed .body{display:none}
+        .body{display:grid;grid-template-rows:1fr;transition:grid-template-rows .28s cubic-bezier(.4,0,.2,1)}
+        .collapsed .body{grid-template-rows:0fr}
+        .bodyinner{overflow:hidden;min-height:0}
+        .bodyinner > :last-child{padding-bottom:12px}
         .chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 var(--v-pad)}
         .childgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px;padding:0 var(--v-pad)}
         .childgrid > *{position:relative}
