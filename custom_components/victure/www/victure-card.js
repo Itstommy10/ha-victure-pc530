@@ -38,7 +38,7 @@ class VictureCard extends HTMLElement {
     this._config = Object.assign({
       collapsible: true,
       collapsed: ["impostazioni", "zona", "orari", "posizioni", "grafico", "parla"],
-      hide: [], columns: 1, camera_height: "300px",
+      hide: [], columns: 1, camera_height: "", max_width: "520px",
       switch_style: "chip", select_style: "dropdown", position_style: "buttons", graph_style: "timeline",
     }, config);
     this._built = false;
@@ -173,18 +173,20 @@ class VictureCard extends HTMLElement {
 
   _build() {
     const root = this.shadowRoot || this.attachShadow({ mode: "open" });
-    this.style.setProperty("--vc-cam-max", this._config.camera_height || "300px");
+    this.style.setProperty("--vc-max-w", this._config.max_width || "520px");
+    if (this._config.camera_height) this.style.setProperty("--vc-cam-max", this._config.camera_height);
+    else this.style.removeProperty("--vc-cam-max");
     root.innerHTML = `
       <style>
-        ha-card{overflow:visible;--v-pad:12px}
+        ha-card{overflow:visible;--v-pad:12px;max-width:var(--vc-max-w,520px);margin-left:auto;margin-right:auto}
         .secgrid{columns:320px;column-gap:14px}
         .secgrid > .section{break-inside:avoid;-webkit-column-break-inside:avoid}
         .hdr{display:flex;align-items:center;gap:8px;padding:10px 14px 6px}
         .hdr .t{font-weight:600;font-size:1.05rem;flex:1}
         .dot{width:9px;height:9px;border-radius:50%;background:var(--error-color)}
         .dot.on{background:var(--success-color,#4caf50)}
-        .camwrap{position:relative;margin:4px var(--v-pad) 8px;border-radius:12px;overflow:hidden;background:#000;max-height:var(--vc-cam-max,46vh);--ha-card-border-width:0px;--ha-card-box-shadow:none}
-        .camwrap > *{max-height:var(--vc-cam-max,46vh)}
+        .camwrap{position:relative;margin:4px var(--v-pad) 8px;border-radius:12px;overflow:hidden;background:#000;max-height:var(--vc-cam-max,none);--ha-card-border-width:0px;--ha-card-box-shadow:none}
+        .camwrap > *{max-height:var(--vc-cam-max,none)}
         .camkbps{position:absolute;top:10px;right:10px;z-index:10;background:rgba(0,0,0,.6);color:#fff;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;pointer-events:none}
         .camzoom{position:absolute;right:14px;top:14px;margin-top:40px;z-index:40;display:flex;flex-direction:column;gap:8px;pointer-events:auto}
         .camzoom .zbtn{width:38px;height:38px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
@@ -749,7 +751,8 @@ const VC_SECTIONS = [
   { value: "parla", label: "Parla" },
 ];
 const VC_LABELS = {
-  camera: "Telecamera", title: "Titolo", camera_height: "Altezza camera (es. 300px, 40vh)",
+  camera: "Telecamera", title: "Titolo", camera_height: "Altezza max camera (vuoto = 16:9 automatico)",
+  max_width: "Larghezza massima card (es. 520px)",
   collapsible: "Sezioni richiudibili", hide: "Sezioni nascoste", collapsed: "Sezioni chiuse all'avvio",
   switch_style: "Stile interruttori", select_style: "Stile selettori",
   position_style: "Stile posizioni", graph_style: "Stile grafico",
@@ -774,6 +777,7 @@ class VictureCardEditor extends HTMLElement {
       { name: "camera", required: true, selector: { entity: { domain: "camera" } } },
       { name: "title", selector: { text: {} } },
       { name: "camera_height", selector: { text: {} } },
+      { name: "max_width", selector: { text: {} } },
       { name: "collapsible", selector: { boolean: {} } },
       { name: "hide", selector: { select: { multiple: true, mode: "list", options: VC_SECTIONS } } },
       { name: "collapsed", selector: { select: { multiple: true, mode: "list", options: VC_SECTIONS } } },

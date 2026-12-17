@@ -28,19 +28,13 @@ risorsa da aggiungere a mano).
 
 ## 📸 Screenshot
 
-La card unica `custom:victure-card` — telecamera, comandi e impostazioni in un'unica schermata:
+La card unica `custom:victure-card` — telecamera, comandi e impostazioni in un riquadro compatto di dimensione standard, con sezioni richiudibili:
 
 <p align="center">
-  <img src="images/card.jpg" alt="Card Victure PC530" width="420">
+  <img src="images/card.png" alt="Card Victure PC530" width="460">
 </p>
 
-Su schermo largo le sezioni si dispongono su più colonne e stanno in una videata, senza scroll:
-
-<p align="center">
-  <img src="images/card-wide.jpg" alt="Card Victure PC530 — vista larga" width="780">
-</p>
-
-> _Il video della telecamera è volutamente sfocato in queste immagini per privacy._
+> _Lo sfondo del video è reso nero in questa immagine per privacy._
 
 ## Cosa offre
 
