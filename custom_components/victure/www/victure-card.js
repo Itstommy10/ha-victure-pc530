@@ -183,18 +183,22 @@ class VictureCard extends HTMLElement {
       <style>
         :host{display:block}
         ha-card{overflow:visible;--v-pad:12px;max-width:var(--vc-max-w,520px);margin-left:auto;margin-right:auto;container-type:inline-size;container-name:vc}
-        .secgrid{columns:320px;column-gap:14px}
+        .seccol{container-type:inline-size;container-name:sec}
+        .secgrid{columns:1;column-gap:16px}
         .secgrid > .section{break-inside:avoid;-webkit-column-break-inside:avoid}
-        /* schermi larghi: piu spazio ai tile (una per riga, colonne piu larghe) e tutto piu grande */
-        @container vc (min-width:620px){
-          .secgrid{columns:340px;column-gap:16px}
-        }
+        /* comandi: masonry in base alla larghezza del lato destro (riempie + impacchetta) */
+        @container sec (min-width:560px){.secgrid{columns:2}}
+        @container sec (min-width:1100px){.secgrid{columns:3}}
+        /* schermi medi/larghi: tutto un po' piu grande */
         @container vc (min-width:900px){
           ha-card{--v-pad:16px}
-          .secgrid{columns:360px;column-gap:18px}
           .sect{font-size:1.14rem}
           .hdr .t{font-size:1.18rem}
-          .camwrap{max-width:var(--vc-cam-w,900px);margin-left:auto!important;margin-right:auto!important}
+        }
+        /* schermi larghi: video a sinistra a filo (con alcune sezioni sotto), resto a destra (compatto) */
+        @container vc (min-width:1000px){
+          #stack{display:grid;grid-template-columns:minmax(0,48%) minmax(0,1fr);gap:16px;align-items:start}
+          .camwrap{margin:0 0 8px 0!important;border-radius:0!important;max-width:none!important}
         }
         .hdr{display:flex;align-items:center;gap:8px;padding:10px 14px 6px}
         .hdr .t{font-weight:600;font-size:1.05rem;flex:1}
@@ -248,7 +252,7 @@ class VictureCard extends HTMLElement {
         .b ha-icon{--mdc-icon-size:22px;color:var(--primary-color)}
         .b.save ha-icon{color:var(--secondary-text-color)}
         .b:active{background:color-mix(in srgb,var(--primary-color) 12%,transparent)}
-        .pos3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 var(--v-pad)}
+        .pos3{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;padding:0 var(--v-pad)}
         .poscard{position:relative;overflow:hidden;border:1px solid var(--divider-color);border-radius:14px;background:var(--ha-card-background,var(--card-background-color))}
         .posbg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.5}
         .posbg::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,var(--ha-card-background,rgba(0,0,0,.65)) 18%,transparent 75%)}
@@ -346,10 +350,18 @@ class VictureCard extends HTMLElement {
     this._childCards = [];
     const ids = this._ids, stack = root.getElementById("stack");
 
+    // colonna sinistra = video + alcune sezioni sotto; colonna destra = il resto (masonry)
+    const UNDER_CAM = ["interruttori"];
+    const leftcol = document.createElement("div"); leftcol.className = "leftcol";
+    const seccol = document.createElement("div"); seccol.className = "seccol";
+    const secgrid = document.createElement("div"); secgrid.className = "secgrid";
+    seccol.appendChild(secgrid);
+    stack.appendChild(leftcol); stack.appendChild(seccol);
+
     // camera: advanced-camera-card (come le altre camere)
     if (!this._hidden("camera")) {
       const cw = document.createElement("div"); cw.className = "camwrap";
-      stack.appendChild(cw);
+      leftcol.appendChild(cw);
       this._mountCamera(cw);
       const kbl = document.createElement("div"); kbl.className = "camkbps"; cw.appendChild(kbl); this._camkbps = kbl;
       const zc = document.createElement("div"); zc.className = "camzoom";
@@ -365,9 +377,6 @@ class VictureCard extends HTMLElement {
       this._wireMic(mb, cpop);
     }
 
-    // layout responsivo: le sezioni si dispongono su più colonne se la card è larga
-    const secgrid = document.createElement("div"); secgrid.className = "secgrid";
-    stack.appendChild(secgrid);
 
     // sezioni
     this._chipEls = {}; this._selEls = {};
@@ -463,7 +472,7 @@ class VictureCard extends HTMLElement {
       } else if (key === "orari") {
         this._buildSched(body);
       }
-      secgrid.appendChild(sec);
+      (UNDER_CAM.includes(key) ? leftcol : secgrid).appendChild(sec);
     }
 
     root.getElementById("synclink").addEventListener("click", () => this._press(ids.sync));

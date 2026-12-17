@@ -1,7 +1,7 @@
 {
   "domain": "victure",
   "name": "Victure PC530",
-  "version": "1.5.2",
+  "version": "1.5.3",
   "codeowners": ["@Itstommy10"],
   "config_flow": true,
   "documentation": "https://github.com/Itstommy10/ha-victure-pc530",
