@@ -36,7 +36,9 @@ class VictureCard extends HTMLElement {
   setConfig(config) {
     if (!config || !config.camera) throw new Error("victure-card: specifica 'camera: camera.xxx'");
     this._config = Object.assign({
-      collapsible: true, collapsed: [], hide: [], columns: 1, camera_height: "50vh",
+      collapsible: true,
+      collapsed: ["impostazioni", "zona", "orari", "posizioni", "grafico", "parla"],
+      hide: [], columns: 1, camera_height: "300px",
       switch_style: "chip", select_style: "dropdown", position_style: "buttons", graph_style: "timeline",
     }, config);
     this._built = false;
@@ -46,6 +48,7 @@ class VictureCard extends HTMLElement {
     const cam = Object.keys(hass.states).find((e) => e.startsWith("camera.victure"));
     return { camera: cam || "camera.victure" };
   }
+  static getConfigElement() { return document.createElement("victure-card-editor"); }
   _hidden(k) { return (this._config.hide || []).includes(k); }
 
   _derive() {
@@ -170,6 +173,7 @@ class VictureCard extends HTMLElement {
 
   _build() {
     const root = this.shadowRoot || this.attachShadow({ mode: "open" });
+    this.style.setProperty("--vc-cam-max", this._config.camera_height || "300px");
     root.innerHTML = `
       <style>
         ha-card{overflow:visible;--v-pad:12px}
@@ -733,6 +737,62 @@ class VictureCard extends HTMLElement {
   }
 }
 customElements.define("victure-card", VictureCard);
+
+// ---- Editor grafico per il visual editor di Lovelace ----
+const VC_SECTIONS = [
+  { value: "interruttori", label: "Interruttori" },
+  { value: "impostazioni", label: "Impostazioni" },
+  { value: "zona", label: "Zona di rilevamento" },
+  { value: "orari", label: "Orari di rilevamento" },
+  { value: "posizioni", label: "Posizioni" },
+  { value: "grafico", label: "Connessione" },
+  { value: "parla", label: "Parla" },
+];
+const VC_LABELS = {
+  camera: "Telecamera", title: "Titolo", camera_height: "Altezza camera (es. 300px, 40vh)",
+  collapsible: "Sezioni richiudibili", hide: "Sezioni nascoste", collapsed: "Sezioni chiuse all'avvio",
+  switch_style: "Stile interruttori", select_style: "Stile selettori",
+  position_style: "Stile posizioni", graph_style: "Stile grafico",
+};
+const VC_OPTS = (vals) => vals.map((v) => ({ value: v, label: v }));
+
+class VictureCardEditor extends HTMLElement {
+  setConfig(config) { this._config = config; this._render(); }
+  set hass(h) { this._hass = h; this._render(); }
+  _render() {
+    if (!this._hass || !this._config) return;
+    if (!this._form) {
+      this._form = document.createElement("ha-form");
+      this._form.addEventListener("value-changed", (e) => {
+        this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: e.detail.value } }));
+      });
+      this.appendChild(this._form);
+    }
+    this._form.hass = this._hass;
+    this._form.data = this._config;
+    this._form.schema = [
+      { name: "camera", required: true, selector: { entity: { domain: "camera" } } },
+      { name: "title", selector: { text: {} } },
+      { name: "camera_height", selector: { text: {} } },
+      { name: "collapsible", selector: { boolean: {} } },
+      { name: "hide", selector: { select: { multiple: true, mode: "list", options: VC_SECTIONS } } },
+      { name: "collapsed", selector: { select: { multiple: true, mode: "list", options: VC_SECTIONS } } },
+      { name: "switch_style", selector: { select: { mode: "dropdown", options: VC_OPTS(["chip", "mushroom", "button", "tile"]) } } },
+      { name: "select_style", selector: { select: { mode: "dropdown", options: VC_OPTS(["dropdown", "tile", "features"]) } } },
+      { name: "position_style", selector: { select: { mode: "dropdown", options: VC_OPTS(["buttons", "mushroom", "button", "features"]) } } },
+      { name: "graph_style", selector: { select: { mode: "dropdown", options: VC_OPTS(["timeline", "uptime", "mini", "apex"]) } } },
+    ];
+    this._form.computeLabel = (s) => VC_LABELS[s.name] || s.name;
+  }
+}
+if (!customElements.get("victure-card-editor")) customElements.define("victure-card-editor", VictureCardEditor);
+
 window.customCards = window.customCards || [];
-window.customCards.push({ type: "victure-card", name: "Victure Card", description: "Telecamera Victure PC530 con controlli (PTZ, rilevamenti, posizioni, parla)." });
+window.customCards.push({
+  type: "victure-card",
+  name: "Victure PC530",
+  description: "Scheda unica per la telecamera Victure PC530 (camera, PTZ, rilevamenti, posizioni, parla).",
+  preview: true,
+  documentationURL: "https://github.com/Itstommy10/ha-victure-pc530",
+});
 console.info("%c VICTURE-CARD v2 ", "background:#2a8a55;color:#fff", "caricata");
