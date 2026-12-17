@@ -191,9 +191,10 @@ class VictureCard extends HTMLElement {
         }
         @container vc (min-width:900px){
           ha-card{--v-pad:16px}
-          .secgrid{columns:400px;column-gap:18px}
+          .secgrid{columns:360px;column-gap:18px}
           .sect{font-size:1.14rem}
           .hdr .t{font-size:1.18rem}
+          .camwrap{max-width:var(--vc-cam-w,900px);margin-left:auto!important;margin-right:auto!important}
         }
         .hdr{display:flex;align-items:center;gap:8px;padding:10px 14px 6px}
         .hdr .t{font-weight:600;font-size:1.05rem;flex:1}
