@@ -42,7 +42,12 @@ async def _async_register_card(hass: HomeAssistant) -> None:
     )
     from homeassistant.components.frontend import add_extra_js_url
 
-    add_extra_js_url(hass, _CARD_URL)
+    # ?v=<mtime>: forza il frontend a riscaricare la card dopo un aggiornamento
+    try:
+        ver = int(card.stat().st_mtime)
+    except OSError:
+        ver = 0
+    add_extra_js_url(hass, f"{_CARD_URL}?v={ver}")
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: VictureConfigEntry) -> bool:

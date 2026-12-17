@@ -179,7 +179,8 @@ class VictureCard extends HTMLElement {
         .hdr .t{font-weight:600;font-size:1.05rem;flex:1}
         .dot{width:9px;height:9px;border-radius:50%;background:var(--error-color)}
         .dot.on{background:var(--success-color,#4caf50)}
-        .camwrap{position:relative;margin:4px var(--v-pad) 8px;border-radius:12px;overflow:hidden;background:#000;--ha-card-border-width:0px;--ha-card-box-shadow:none}
+        .camwrap{position:relative;margin:4px var(--v-pad) 8px;border-radius:12px;overflow:hidden;background:#000;max-height:var(--vc-cam-max,46vh);--ha-card-border-width:0px;--ha-card-box-shadow:none}
+        .camwrap > *{max-height:var(--vc-cam-max,46vh)}
         .camkbps{position:absolute;top:10px;right:10px;z-index:10;background:rgba(0,0,0,.6);color:#fff;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;pointer-events:none}
         .camzoom{position:absolute;right:14px;top:14px;margin-top:40px;z-index:40;display:flex;flex-direction:column;gap:8px;pointer-events:auto}
         .camzoom .zbtn{width:38px;height:38px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
@@ -244,7 +245,7 @@ class VictureCard extends HTMLElement {
         .topt.on{background:var(--primary-color);color:#fff}
         .tsep{color:var(--secondary-text-color);font-weight:600}
         .tarrow{color:var(--secondary-text-color);margin:0 4px}
-        .childgrid.swgrid > *,.childgrid.selgrid > *{--ha-card-border-width:1px;--ha-card-border-color:var(--divider-color)}
+        .childgrid.swgrid > *,.childgrid.selgrid > *{--ha-card-border-width:1px;--ha-card-border-color:var(--divider-color);--ha-card-border-radius:14px;border-radius:14px}
         .zsave,.posacts .pgo,.mic{border-radius:10px}
         .posacts button,.saddslot{border-radius:10px}
         .zsens span,.sdays span{transition:all .12s}

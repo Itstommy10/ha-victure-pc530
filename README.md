@@ -26,6 +26,22 @@ risorsa da aggiungere a mano).
 > l'integrazione **Victure PC530**. Per l'add-on: premi il pulsante → aggiunge il repository
 > all'Add-on Store → installa **Victure PC530 Bridge**.
 
+## 📸 Screenshot
+
+La card unica `custom:victure-card` — telecamera, comandi e impostazioni in un'unica schermata:
+
+<p align="center">
+  <img src="images/card.jpg" alt="Card Victure PC530" width="420">
+</p>
+
+Su schermo largo le sezioni si dispongono su più colonne e stanno in una videata, senza scroll:
+
+<p align="center">
+  <img src="images/card-wide.jpg" alt="Card Victure PC530 — vista larga" width="780">
+</p>
+
+> _Il video della telecamera è volutamente sfocato in queste immagini per privacy._
+
 ## Cosa offre
 
 - **Camera** live tramite `advanced-camera-card` (PTZ, zoom digitale, menu).
