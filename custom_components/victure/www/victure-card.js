@@ -181,6 +181,7 @@ class VictureCard extends HTMLElement {
     else this.style.removeProperty("--vc-cam-max");
     root.innerHTML = `
       <style>
+        :host{display:block}
         ha-card{overflow:visible;--v-pad:12px;max-width:var(--vc-max-w,520px);margin-left:auto;margin-right:auto}
         .secgrid{columns:320px;column-gap:14px}
         .secgrid > .section{break-inside:avoid;-webkit-column-break-inside:avoid}
@@ -216,7 +217,8 @@ class VictureCard extends HTMLElement {
         .bodyinner > :last-child{padding-bottom:12px}
         .chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 var(--v-pad)}
         .childgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px;padding:0 var(--v-pad)}
-        .childgrid > *{position:relative}
+        .childgrid.swgrid,.childgrid.selgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+        .childgrid > *{position:relative;min-width:0}
         .childgrid > *:hover,.childgrid > *:focus-within{z-index:6}
         .childgrid > *{--ha-card-border-width:0px}
         .chip{display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:var(--ha-card-background,var(--card-background-color));border:1px solid var(--divider-color);cursor:pointer;font-size:.9rem;user-select:none;transition:all .15s}
