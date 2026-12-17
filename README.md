@@ -26,7 +26,9 @@ Puoi fornire il bridge in due modi:
 2. **Bridge installato da te** come container/servizio sulla tua rete (o, in prospettiva,
    come add-on di Home Assistant) e poi punti l'integrazione al suo indirizzo.
 
-Il bridge non è incluso in questo repository.
+Il bridge non è incluso in questo repository. Il bridge di riferimento è il progetto
+open source **victure-local** di Zarko Nebrigic (licenza MIT):
+<https://github.com/zrre/victure-local>
 
 ## Installazione (HACS — repository personalizzato)
 
