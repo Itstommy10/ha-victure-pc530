@@ -1,0 +1,11 @@
+Questo add-on include ed esegue il bridge del progetto "victure-local".
+
+victure-local
+Copyright (c) 2026 Zarko Nebrigic
+Licenza MIT — https://github.com/zrre/victure-local
+
+Il codice in app/ deriva da victure-local, con modifiche per l'uso con
+l'integrazione Home Assistant "Victure PC530" (audio bidirezionale, impostazioni,
+zone e orari di rilevamento, lettura stato, velocità di connessione).
+
+La licenza MIT originale è riportata nel file LICENSE di questa cartella.

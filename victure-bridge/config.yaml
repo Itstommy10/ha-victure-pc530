@@ -1,0 +1,39 @@
+name: Victure PC530 Bridge
+version: "0.3.0"
+slug: victure_bridge
+description: Bridge locale per la Victure PC530 — pubblica lo stream RTSP e offre l'API HTTP usata dall'integrazione
+url: https://github.com/Itstommy10/ha-victure-pc530/tree/main/victure-bridge
+arch:
+  - amd64
+  - aarch64
+  - armv7
+init: false
+host_network: true
+map:
+  - share:rw
+options:
+  camera_ip: "192.168.1.100"
+  local_ip: "192.168.1.10"
+  api_port: 8765
+  api_token: ""
+  uid: ""
+  uuid: ""
+  secret: ""
+  rtsp_url: "rtsp://127.0.0.1:8554/victure"
+  discovery_port: 32345
+  require_audio: true
+  tz: "Europe/Rome"
+  rpc_suffix_b64: ""
+schema:
+  camera_ip: str
+  local_ip: str
+  api_port: int
+  api_token: str
+  uid: str
+  uuid: str
+  secret: password
+  rtsp_url: str
+  discovery_port: int
+  require_audio: bool
+  tz: str
+  rpc_suffix_b64: str
