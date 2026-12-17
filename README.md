@@ -79,7 +79,8 @@ go2rtc di Frigate** (o su un go2rtc qualsiasi); l'integrazione poi lo contatta v
 
 In alternativa, questo repository offre anche il bridge come **add-on di Home Assistant**, da
 installare con pochi clic dall'Add-on Store (vedi la cartella [`victure-bridge/`](victure-bridge)).
-Con l'add-on l'integrazione può **autocompilare** indirizzo, porta e token.
+Con l'add-on installato, quando aggiungi l'integrazione i campi **indirizzo, porta, token e
+stream vengono precompilati automaticamente** leggendo le opzioni dell'add-on: ti basta confermare.
 
 > ⚠️ Nota: anche con l'add-on resta necessaria la configurazione iniziale delle credenziali
 > della tua telecamera.

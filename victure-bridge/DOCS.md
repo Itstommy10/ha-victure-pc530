@@ -33,7 +33,11 @@ base64 -w0 rpc-suffix.bin
 
 ## Collegare l'integrazione
 
-Dopo aver avviato l'add-on, aggiungi l'integrazione **Victure PC530** e inserisci:
+Dopo aver avviato l'add-on, aggiungi l'integrazione **Victure PC530**: i campi
+**indirizzo, porta, token e stream** sono già **precompilati** leggendo le opzioni di questo
+add-on (`local_ip`, `api_port`, `api_token`, `rtsp_url`). Ti basta premere **Invia**.
+
+Se preferisci inserirli a mano:
 
 - **Indirizzo del bridge**: l'IP di questo host Home Assistant (`local_ip`)
 - **Porta**: il valore di `api_port` (default 8765)
