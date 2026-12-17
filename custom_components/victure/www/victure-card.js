@@ -182,9 +182,19 @@ class VictureCard extends HTMLElement {
     root.innerHTML = `
       <style>
         :host{display:block}
-        ha-card{overflow:visible;--v-pad:12px;max-width:var(--vc-max-w,520px);margin-left:auto;margin-right:auto}
+        ha-card{overflow:visible;--v-pad:12px;max-width:var(--vc-max-w,520px);margin-left:auto;margin-right:auto;container-type:inline-size;container-name:vc}
         .secgrid{columns:320px;column-gap:14px}
         .secgrid > .section{break-inside:avoid;-webkit-column-break-inside:avoid}
+        /* schermi larghi: piu spazio ai tile (una per riga, colonne piu larghe) e tutto piu grande */
+        @container vc (min-width:620px){
+          .secgrid{columns:340px;column-gap:16px}
+        }
+        @container vc (min-width:900px){
+          ha-card{--v-pad:16px}
+          .secgrid{columns:400px;column-gap:18px}
+          .sect{font-size:1.14rem}
+          .hdr .t{font-size:1.18rem}
+        }
         .hdr{display:flex;align-items:center;gap:8px;padding:10px 14px 6px}
         .hdr .t{font-weight:600;font-size:1.05rem;flex:1}
         .dot{width:9px;height:9px;border-radius:50%;background:var(--error-color)}
@@ -218,6 +228,7 @@ class VictureCard extends HTMLElement {
         .chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 var(--v-pad)}
         .childgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px;padding:0 var(--v-pad)}
         .childgrid.swgrid,.childgrid.selgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+        @container vc (min-width:620px){.childgrid.swgrid,.childgrid.selgrid{grid-template-columns:1fr}}
         .childgrid > *{position:relative;min-width:0}
         .childgrid > *:hover,.childgrid > *:focus-within{z-index:6}
         .childgrid > *{--ha-card-border-width:0px}
