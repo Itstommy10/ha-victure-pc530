@@ -1,0 +1,16 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Victure PC530",
+        "description": "Connetti il bridge victure-local che pubblica lo stream e accetta i comandi.",
+        "data": {
+          "name": "Nome", "host": "Indirizzo del bridge", "port": "Porta",
+          "token": "Token (Bearer)", "stream_url": "URL stream RTSP"
+        }
+      }
+    },
+    "error": { "cannot_connect": "Impossibile raggiungere il bridge (controlla indirizzo, porta e token)." },
+    "abort": { "already_configured": "Questo bridge è già configurato." }
+  }
+}

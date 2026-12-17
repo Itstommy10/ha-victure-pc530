@@ -1,0 +1,12 @@
+{
+  "domain": "victure",
+  "name": "Victure PC530",
+  "version": "1.0.0",
+  "codeowners": ["@Itstommy10"],
+  "config_flow": true,
+  "documentation": "https://github.com/Itstommy10/ha-victure-pc530",
+  "issue_tracker": "https://github.com/Itstommy10/ha-victure-pc530/issues",
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "requirements": []
+}
