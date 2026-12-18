@@ -569,7 +569,7 @@ class VictureCard extends HTMLElement {
       controls: { next_previous: { style: "chevrons", size: 32 }, thumbnails: { mode: "right", size: 100 }, timeline: { mode: "none" } },
     };
     // Pulsanti sul video come le card telecamere della montagna: in diretta una freccia a sinistra apre le
-    // clip; nelle clip/registrazioni, nello stesso punto, un pulsante rosso riporta alla diretta.
+    // clip; nelle clip/registrazioni un pulsante rosso in alto a destra riporta alla diretta.
     const btn = (extra) => Object.assign({
       left: "2%", top: "50%", color: "white", "z-index": "10", position: "absolute",
       transform: "translate(0, -50%)", display: "flex", "align-items": "center", "justify-content": "center",
@@ -584,7 +584,7 @@ class VictureCard extends HTMLElement {
       { type: "custom:advanced-camera-card-conditional",
         conditions: [{ condition: "view", views: ["media", "clip", "clips", "recording", "recordings", "snapshot", "snapshots", "timeline"] }],
         elements: [{ type: "icon", icon: "mdi:cctv", title: "Torna alla diretta",
-          style: btn({ opacity: "0.9", "--mdc-icon-size": "clamp(14px, 1.2vw, 24px)", background: "rgba(200,0,0,0.6)",
+          style: btn({ left: "auto", right: "2%", top: "28%", transform: "none", opacity: "0.9", "--mdc-icon-size": "clamp(14px, 1.2vw, 24px)", background: "rgba(200,0,0,0.6)",
             "border-radius": "999px", width: "clamp(30px, 2.6vw, 50px)", height: "clamp(22px, 1.9vw, 36px)" }),
           tap_action: { action: "fire-dom-event", advanced_camera_card_action: "live" } }] },
     ];
