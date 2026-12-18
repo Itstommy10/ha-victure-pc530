@@ -217,9 +217,6 @@ class VictureCard extends HTMLElement {
         .camdesc.show{display:-webkit-box}
         .camperson{padding:3px 10px;border-radius:999px;font-weight:600;background:rgba(220,38,38,.85)}
         .camov.show:not(.camdesc){display:block}
-        .camptz{position:absolute;right:12px;bottom:48px;z-index:40;display:grid;grid-template-columns:repeat(3,36px);grid-template-rows:repeat(3,36px);gap:3px;pointer-events:auto}
-        .camptz ha-icon{--mdc-icon-size:22px;color:#fff;background:rgba(0,0,0,.5);border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none}
-        .camptz ha-icon:active{background:rgba(255,255,255,.35)}
         .camkbps{position:absolute;top:10px;right:10px;z-index:10;background:rgba(0,0,0,.6);color:#fff;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;pointer-events:none}
         .camzoom{position:absolute;right:14px;top:14px;margin-top:40px;z-index:40;display:flex;flex-direction:column;gap:8px;pointer-events:auto}
         .camzoom .zbtn{width:38px;height:38px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
@@ -382,15 +379,6 @@ class VictureCard extends HTMLElement {
         const box = document.createElement("div"); box.className = "camtxt"; cw.appendChild(box);
         const mk = (cls) => { const d = document.createElement("div"); d.className = "camov " + cls; box.appendChild(d); return d; };
         this._ovPerson = mk("camperson"); this._ovAlert = mk("camalert"); this._ovDesc = mk("camdesc");
-        const pad = document.createElement("div"); pad.className = "camptz";
-        const cells = [null, ["up", "mdi:chevron-up"], null, ["left", "mdi:chevron-left"], null, ["right", "mdi:chevron-right"], null, ["down", "mdi:chevron-down"], null];
-        cells.forEach((c) => {
-          if (!c) { pad.appendChild(document.createElement("span")); return; }
-          const b = document.createElement("ha-icon"); b.setAttribute("icon", c[1]); b.title = c[0];
-          b.addEventListener("click", (e) => { e.stopPropagation(); this._press(this._ids[c[0]]); });
-          pad.appendChild(b);
-        });
-        cw.appendChild(pad);
       }
       const zc = document.createElement("div"); zc.className = "camzoom";
       zc.innerHTML = `<div class="zbtn zin" title="Zoom avanti"><ha-icon icon="mdi:magnify-plus-outline"></ha-icon></div><div class="zbtn zout" title="Zoom indietro"><ha-icon icon="mdi:magnify-minus-outline"></ha-icon></div>`;
@@ -560,7 +548,7 @@ class VictureCard extends HTMLElement {
       live: { enabled: true }, clips: { enabled: true }, snapshots: { enabled: true },
       recordings: { enabled: true }, timeline: { enabled: true },
     });
-    cfg.live.controls.ptz = { ...cfg.live.controls.ptz, mode: "off" };
+    cfg.live.controls.ptz = { mode: "on", hide_pan_tilt: false, hide_zoom: false };
   }
   async _mountGraph(container, entity) {
     try {
