@@ -143,10 +143,19 @@ Opzioni principali: `title`, `collapsible`, `collapsed: [...]`, `hide: [...]`,
 ### Con Frigate
 
 Se la telecamera è anche in [Frigate](https://frigate.video) (integrazione Frigate installata),
-il video della card può passare da Frigate: in più hai eventi, clip, registrazioni, timeline
-(dal menu sopra il video), le miniature degli ultimi eventi in un cassetto laterale e la scritta
-«Persona» quando Frigate vede qualcuno. I comandi della card (PTZ, zoom, interruttori…) restano
-quelli della Victure.
+la card aggiunge le funzioni di Frigate senza cambiare disposizione:
+
+- **video**: resta quello della camera Victure (stesso collegamento di sempre, quindi i comandi PTZ
+  restano visibili); eventi, clip, registrazioni e timeline arrivano da Frigate;
+- **menu sopra il video** con diretta, clip, foto, registrazioni e timeline; miniature degli ultimi
+  eventi a lato;
+- **freccia a sinistra** sul video (come nelle altre card telecamere): apre la galleria delle clip;
+  dentro una clip le frecce ai lati passano alla precedente/successiva e il **pulsante rosso** in alto a
+  destra riporta alla diretta;
+- **scritte sul video**: «Persona» quando Frigate vede qualcuno, ultimo avviso e descrizione AI
+  (al massimo 4 righe, sopra la barra del titolo). Fuori dalla diretta scritte, zoom e kbit/s si
+  nascondono per non coprire la galleria;
+- **PTZ** con lo stile standard di advanced-camera-card, in basso a destra.
 
 ```yaml
 type: custom:victure-card
@@ -155,6 +164,8 @@ frigate_camera: camera.soggiorno          # la camera creata dall'integrazione F
 alert_entity: input_text.soggiorno_ultimo_avviso          # facoltativo: scritta sul video
 description_entity: input_text.soggiorno_ultima_descrizione  # facoltativo: scritta sul video
 ```
+
+Il nome della camera in Frigate viene preso da `frigate_camera` (`camera.soggiorno` → `soggiorno`).
 
 ## ⭐ Storico stelle
 
