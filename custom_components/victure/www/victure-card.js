@@ -210,6 +210,7 @@ class VictureCard extends HTMLElement {
         .dot.on{background:var(--success-color,#4caf50)}
         .camwrap{position:relative;margin:4px var(--v-pad) 8px;border-radius:12px;overflow:hidden;background:#000;max-height:var(--vc-cam-max,none);--ha-card-border-width:0px;--ha-card-box-shadow:none}
         .camwrap > *{max-height:var(--vc-cam-max,none)}
+        .camwrap.notlive .camtxt,.camwrap.notlive .camzoom,.camwrap.notlive .camkbps{display:none}
         .camtxt{position:absolute;left:10px;bottom:60px;z-index:12;display:flex;flex-direction:column;align-items:flex-start;gap:4px;max-width:min(62%,calc(100% - 150px));pointer-events:none}
         .camov{color:#fff;font-size:12px;line-height:1.35;background:rgba(0,0,0,.6);box-sizing:border-box;display:none;max-width:100%}
         .camalert{padding:3px 10px;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -379,6 +380,14 @@ class VictureCard extends HTMLElement {
         const box = document.createElement("div"); box.className = "camtxt"; cw.appendChild(box);
         const mk = (cls) => { const d = document.createElement("div"); d.className = "camov " + cls; box.appendChild(d); return d; };
         this._ovPerson = mk("camperson"); this._ovAlert = mk("camalert"); this._ovDesc = mk("camdesc");
+        // Fuori dalla diretta (clip, registrazioni, galleria) scritte e pulsanti della card si nascondono.
+        if (this._viewTimer) clearInterval(this._viewTimer);
+        this._viewTimer = setInterval(() => {
+          if (!cw.isConnected) { clearInterval(this._viewTimer); this._viewTimer = null; return; }
+          let v = "live";
+          try { v = this._camCard._controller.getViewManager().getView().view || "live"; } catch (e) {}
+          cw.classList.toggle("notlive", v !== "live");
+        }, 500);
       }
       const zc = document.createElement("div"); zc.className = "camzoom";
       zc.innerHTML = `<div class="zbtn zin" title="Zoom avanti"><ha-icon icon="mdi:magnify-plus-outline"></ha-icon></div><div class="zbtn zout" title="Zoom indietro"><ha-icon icon="mdi:magnify-minus-outline"></ha-icon></div>`;
