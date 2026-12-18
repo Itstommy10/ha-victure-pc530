@@ -6,6 +6,10 @@
  *   collapsible: true                  (sezioni apribili/chiudibili)
  *   collapsed: [impostazioni, posizioni]   (sezioni chiuse all'avvio)
  *   hide: [grafico]                    (sezioni nascoste: interruttori|impostazioni|posizioni|grafico|parla)
+ *   frigate_camera: camera.soggiorno   (facoltativo: il video usa la camera di Frigate, con eventi,
+ *                                       clip, registrazioni, timeline e scritte sul video)
+ *   alert_entity: input_text.xxx       (facoltativo, con frigate_camera: scritta "ultimo avviso")
+ *   description_entity: input_text.yyy (facoltativo, con frigate_camera: scritta "descrizione AI")
  */
 const SUF = {
   led: "_spia_led", record: "_registrazione_audio", track: "_inseguimento_movimento", cam_on: "_telecamera_accesa",
@@ -491,6 +495,7 @@ class VictureCard extends HTMLElement {
     const press = (eid) => ({ action: "perform-action", perform_action: "button.press", target: { entity_id: eid }, data: {} });
     const cam = this._hass.states[ids.camera];
     const title = this._config.title || (cam && cam.attributes.friendly_name) || "Camera";
+    const fcam = this._config.frigate_camera;
     const cfg = {
       type: "custom:advanced-camera-card",
       cameras: [{
@@ -505,6 +510,7 @@ class VictureCard extends HTMLElement {
       status_bar: { position: "bottom", style: "overlay", items: { title: { enabled: true } } },
       dimensions: { aspect_ratio_mode: "dynamic", aspect_ratio: "16:9" },
     };
+    if (fcam) this._frigatize(cfg, fcam);
     try {
       const helpers = await window.loadCardHelpers();
       const el = helpers.createCardElement(cfg);
@@ -513,6 +519,37 @@ class VictureCard extends HTMLElement {
       this._childCards.push(el);
       this._camCard = el;
     } catch (e) { container.textContent = "camera non disponibile"; }
+  }
+  // Con frigate_camera il video passa dalla camera di Frigate: eventi, clip, registrazioni,
+  // timeline (dal menu), miniature in un cassetto sopra il video e scritte sul video.
+  _frigatize(cfg, fcam) {
+    const c = cfg.cameras[0];
+    c.camera_entity = fcam;
+    c.live_provider = "go2rtc";
+    c.triggers = { occupancy: true, motion: true };
+    cfg.view = { triggers: { show_trigger_status: true, filter_selected_camera: true, untrigger_delay_seconds: 15,
+      actions: { trigger: "media", untrigger: "default", interaction_mode: "all" } } };
+    cfg.cameras_global = { media: { type: "events", events_type: "snapshots" } };
+    cfg.live.controls.thumbnails = { mode: "right", size: 100 };
+    cfg.menu.style = "hover-card";
+    Object.assign(cfg.menu.buttons, {
+      live: { enabled: true }, clips: { enabled: true }, snapshots: { enabled: true },
+      recordings: { enabled: true }, timeline: { enabled: true },
+    });
+    const pill = { transform: "none", "background-color": "rgba(0,0,0,0.6)", color: "white", padding: "3px 10px",
+      "border-radius": "999px", "font-size": "12px", "white-space": "nowrap", "pointer-events": "none" };
+    const notEmpty = (e, extra = []) => ({ condition: "state", entity: e, state_not: ["unknown", "unavailable", "", ...extra] });
+    const els = [];
+    const al = this._config.alert_entity, de = this._config.description_entity;
+    if (al) els.push({ type: "conditional", conditions: [notEmpty(al)], elements: [{ type: "state-label", entity: al, prefix: "🔔 ",
+      style: { ...pill, top: "12%", left: "2%", "max-width": "60%", overflow: "hidden", "text-overflow": "ellipsis" } }] });
+    if (de) els.push({ type: "conditional", conditions: [notEmpty(de, ["Nessuna descrizione"])], elements: [{ type: "state-label", entity: de, prefix: "🤖 ",
+      style: { ...pill, top: "auto", bottom: "48px", left: "2%", "border-radius": "10px", padding: "4px 10px", "line-height": "1.3", "white-space": "normal", "max-width": "70%" } }] });
+    const person = "binary_sensor." + fcam.split(".")[1] + "_person_occupancy";
+    if (this._hass.states[person]) els.push({ type: "conditional", conditions: [{ condition: "state", entity: person, state: "on" }],
+      elements: [{ type: "state-label", entity: person, prefix: "🧍 Persona: ",
+        style: { ...pill, top: "12%", right: "2%", left: "auto", "background-color": "rgba(220,38,38,0.85)", "font-weight": "600" } }] });
+    if (els.length) cfg.elements = [{ type: "custom:advanced-camera-card-conditional", conditions: [{ condition: "view", views: ["live"] }], elements: els }];
   }
   async _mountGraph(container, entity) {
     try {
@@ -780,7 +817,9 @@ const VC_SECTIONS = [
   { value: "parla", label: "Parla" },
 ];
 const VC_LABELS = {
-  camera: "Telecamera", title: "Titolo", camera_height: "Altezza max camera (vuoto = 16:9 automatico)",
+  camera: "Telecamera", frigate_camera: "Camera Frigate (facoltativa: eventi, clip, timeline)",
+  alert_entity: "Entità ultimo avviso (con Frigate)", description_entity: "Entità descrizione AI (con Frigate)",
+  title: "Titolo", camera_height: "Altezza max camera (vuoto = 16:9 automatico)",
   max_width: "Larghezza massima card (es. 520px)",
   collapsible: "Sezioni richiudibili", hide: "Sezioni nascoste", collapsed: "Sezioni chiuse all'avvio",
   switch_style: "Stile interruttori", select_style: "Stile selettori",
@@ -804,6 +843,9 @@ class VictureCardEditor extends HTMLElement {
     this._form.data = this._config;
     this._form.schema = [
       { name: "camera", required: true, selector: { entity: { domain: "camera" } } },
+      { name: "frigate_camera", selector: { entity: { domain: "camera" } } },
+      { name: "alert_entity", selector: { entity: {} } },
+      { name: "description_entity", selector: { entity: {} } },
       { name: "title", selector: { text: {} } },
       { name: "camera_height", selector: { text: {} } },
       { name: "max_width", selector: { text: {} } },

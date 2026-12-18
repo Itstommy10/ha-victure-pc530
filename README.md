@@ -140,6 +140,22 @@ camera: camera.victure
 Opzioni principali: `title`, `collapsible`, `collapsed: [...]`, `hide: [...]`,
 `switch_style`, `select_style`, `position_style`, `graph_style`.
 
+### Con Frigate
+
+Se la telecamera è anche in [Frigate](https://frigate.video) (integrazione Frigate installata),
+il video della card può passare da Frigate: in più hai eventi, clip, registrazioni, timeline
+(dal menu sopra il video), le miniature degli ultimi eventi in un cassetto laterale e la scritta
+«Persona» quando Frigate vede qualcuno. I comandi della card (PTZ, zoom, interruttori…) restano
+quelli della Victure.
+
+```yaml
+type: custom:victure-card
+camera: camera.victure_soggiorno
+frigate_camera: camera.soggiorno          # la camera creata dall'integrazione Frigate
+alert_entity: input_text.soggiorno_ultimo_avviso          # facoltativo: scritta sul video
+description_entity: input_text.soggiorno_ultima_descrizione  # facoltativo: scritta sul video
+```
+
 ## ⭐ Storico stelle
 
 [![Star History Chart](https://api.star-history.com/svg?repos=Itstommy10/ha-victure-pc530&type=Date)](https://star-history.com/#Itstommy10/ha-victure-pc530&Date)
