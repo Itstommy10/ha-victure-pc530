@@ -210,7 +210,7 @@ class VictureCard extends HTMLElement {
         .dot.on{background:var(--success-color,#4caf50)}
         .camwrap{position:relative;margin:4px var(--v-pad) 8px;border-radius:12px;overflow:hidden;background:#000;max-height:var(--vc-cam-max,none);--ha-card-border-width:0px;--ha-card-box-shadow:none}
         .camwrap > *{max-height:var(--vc-cam-max,none)}
-        .camtxt{position:absolute;left:10px;bottom:48px;z-index:12;display:flex;flex-direction:column;align-items:flex-start;gap:4px;max-width:min(62%,calc(100% - 150px));pointer-events:none}
+        .camtxt{position:absolute;left:10px;bottom:60px;z-index:12;display:flex;flex-direction:column;align-items:flex-start;gap:4px;max-width:min(62%,calc(100% - 150px));pointer-events:none}
         .camov{color:#fff;font-size:12px;line-height:1.35;background:rgba(0,0,0,.6);box-sizing:border-box;display:none;max-width:100%}
         .camalert{padding:3px 10px;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
         .camdesc{padding:6px 10px;border-radius:10px;white-space:normal;overflow-wrap:anywhere;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
@@ -552,7 +552,7 @@ class VictureCard extends HTMLElement {
       live: { enabled: true }, clips: { enabled: true }, snapshots: { enabled: true },
       recordings: { enabled: true }, timeline: { enabled: true },
     });
-    cfg.live.controls.ptz = { mode: "on", hide_pan_tilt: false, hide_zoom: false };
+    cfg.live.controls.ptz = { mode: "on", hide_pan_tilt: false, hide_zoom: false, style: { bottom: "56px", right: "5%" } };
   }
   async _mountGraph(container, entity) {
     try {
