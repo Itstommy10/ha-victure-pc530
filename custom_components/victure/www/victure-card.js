@@ -535,9 +535,13 @@ class VictureCard extends HTMLElement {
   // Con frigate_camera il video passa dalla camera di Frigate: eventi, clip, registrazioni,
   // timeline (dal menu), miniature in un cassetto sopra il video e scritte sul video.
   _frigatize(cfg, fcam) {
+    // Il video resta quello della camera Victure (stesso collegamento della card originale: con il
+    // live provider go2rtc di Frigate advanced-camera-card non segnala il video caricato e nasconde il PTZ);
+    // eventi, clip, registrazioni e timeline arrivano da Frigate tramite il motore "frigate".
     const c = cfg.cameras[0];
-    c.camera_entity = fcam;
-    c.live_provider = "go2rtc";
+    const fst = this._hass.states[fcam];
+    c.engine = "frigate";
+    c.frigate = { camera_name: fcam.split(".")[1], client_id: (fst && fst.attributes.client_id) || "frigate" };
     c.triggers = { occupancy: true, motion: true };
     cfg.view = { triggers: { show_trigger_status: true, filter_selected_camera: true, untrigger_delay_seconds: 15,
       actions: { trigger: "media", untrigger: "default", interaction_mode: "all" } } };
