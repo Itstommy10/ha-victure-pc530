@@ -553,6 +553,12 @@ class VictureCard extends HTMLElement {
       recordings: { enabled: true }, timeline: { enabled: true },
     });
     cfg.live.controls.ptz = { mode: "on", hide_pan_tilt: false, hide_zoom: false, style: { bottom: "56px", right: "5%" } };
+    // Visualizzatore clip come le card telecamere della montagna: frecce ai lati per scorrere le clip,
+    // scorrimento a slide, riproduzione automatica; dal menu "Live" si torna alla diretta.
+    cfg.media_viewer = {
+      auto_play: ["selected", "visible"], auto_pause: ["unselected"], transition_effect: "slide",
+      controls: { next_previous: { style: "chevrons", size: 32 }, thumbnails: { mode: "right", size: 100 }, timeline: { mode: "none" } },
+    };
   }
   async _mountGraph(container, entity) {
     try {
