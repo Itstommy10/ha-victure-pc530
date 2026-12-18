@@ -202,7 +202,7 @@ class VictureCard extends HTMLElement {
         /* schermi larghi: video a sinistra a filo (con alcune sezioni sotto), resto a destra (compatto) */
         @container vc (min-width:1000px){
           #stack{display:grid;grid-template-columns:minmax(0,48%) minmax(0,1fr);gap:16px;align-items:start}
-          .camwrap{margin:0 0 8px 0!important;border-radius:0!important;max-width:none!important}
+          .camwrap{margin:0 0 8px 0!important;max-width:none!important}
         }
         .hdr{display:flex;align-items:center;gap:8px;padding:10px 14px 6px}
         .hdr .t{font-weight:600;font-size:1.05rem;flex:1}
@@ -210,6 +210,16 @@ class VictureCard extends HTMLElement {
         .dot.on{background:var(--success-color,#4caf50)}
         .camwrap{position:relative;margin:4px var(--v-pad) 8px;border-radius:12px;overflow:hidden;background:#000;max-height:var(--vc-cam-max,none);--ha-card-border-width:0px;--ha-card-box-shadow:none}
         .camwrap > *{max-height:var(--vc-cam-max,none)}
+        .camtxt{position:absolute;left:10px;bottom:48px;z-index:12;display:flex;flex-direction:column;align-items:flex-start;gap:4px;max-width:min(62%,calc(100% - 150px));pointer-events:none}
+        .camov{color:#fff;font-size:12px;line-height:1.35;background:rgba(0,0,0,.6);box-sizing:border-box;display:none;max-width:100%}
+        .camalert{padding:3px 10px;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .camdesc{padding:6px 10px;border-radius:10px;white-space:normal;overflow-wrap:anywhere;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+        .camdesc.show{display:-webkit-box}
+        .camperson{padding:3px 10px;border-radius:999px;font-weight:600;background:rgba(220,38,38,.85)}
+        .camov.show:not(.camdesc){display:block}
+        .camptz{position:absolute;right:12px;bottom:48px;z-index:40;display:grid;grid-template-columns:repeat(3,36px);grid-template-rows:repeat(3,36px);gap:3px;pointer-events:auto}
+        .camptz ha-icon{--mdc-icon-size:22px;color:#fff;background:rgba(0,0,0,.5);border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none}
+        .camptz ha-icon:active{background:rgba(255,255,255,.35)}
         .camkbps{position:absolute;top:10px;right:10px;z-index:10;background:rgba(0,0,0,.6);color:#fff;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;pointer-events:none}
         .camzoom{position:absolute;right:14px;top:14px;margin-top:40px;z-index:40;display:flex;flex-direction:column;gap:8px;pointer-events:auto}
         .camzoom .zbtn{width:38px;height:38px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
@@ -368,6 +378,20 @@ class VictureCard extends HTMLElement {
       leftcol.appendChild(cw);
       this._mountCamera(cw);
       const kbl = document.createElement("div"); kbl.className = "camkbps"; cw.appendChild(kbl); this._camkbps = kbl;
+      if (this._config.frigate_camera) {
+        const box = document.createElement("div"); box.className = "camtxt"; cw.appendChild(box);
+        const mk = (cls) => { const d = document.createElement("div"); d.className = "camov " + cls; box.appendChild(d); return d; };
+        this._ovPerson = mk("camperson"); this._ovAlert = mk("camalert"); this._ovDesc = mk("camdesc");
+        const pad = document.createElement("div"); pad.className = "camptz";
+        const cells = [null, ["up", "mdi:chevron-up"], null, ["left", "mdi:chevron-left"], null, ["right", "mdi:chevron-right"], null, ["down", "mdi:chevron-down"], null];
+        cells.forEach((c) => {
+          if (!c) { pad.appendChild(document.createElement("span")); return; }
+          const b = document.createElement("ha-icon"); b.setAttribute("icon", c[1]); b.title = c[0];
+          b.addEventListener("click", (e) => { e.stopPropagation(); this._press(this._ids[c[0]]); });
+          pad.appendChild(b);
+        });
+        cw.appendChild(pad);
+      }
       const zc = document.createElement("div"); zc.className = "camzoom";
       zc.innerHTML = `<div class="zbtn zin" title="Zoom avanti"><ha-icon icon="mdi:magnify-plus-outline"></ha-icon></div><div class="zbtn zout" title="Zoom indietro"><ha-icon icon="mdi:magnify-minus-outline"></ha-icon></div>`;
       cw.appendChild(zc);
@@ -536,20 +560,7 @@ class VictureCard extends HTMLElement {
       live: { enabled: true }, clips: { enabled: true }, snapshots: { enabled: true },
       recordings: { enabled: true }, timeline: { enabled: true },
     });
-    const pill = { transform: "none", "background-color": "rgba(0,0,0,0.6)", color: "white", padding: "3px 10px",
-      "border-radius": "999px", "font-size": "12px", "white-space": "nowrap", "pointer-events": "none" };
-    const notEmpty = (e, extra = []) => ({ condition: "state", entity: e, state_not: ["unknown", "unavailable", "", ...extra] });
-    const els = [];
-    const al = this._config.alert_entity, de = this._config.description_entity;
-    if (al) els.push({ type: "conditional", conditions: [notEmpty(al)], elements: [{ type: "state-label", entity: al, prefix: "🔔 ",
-      style: { ...pill, top: "12%", left: "2%", "max-width": "60%", overflow: "hidden", "text-overflow": "ellipsis" } }] });
-    if (de) els.push({ type: "conditional", conditions: [notEmpty(de, ["Nessuna descrizione"])], elements: [{ type: "state-label", entity: de, prefix: "🤖 ",
-      style: { ...pill, top: "auto", bottom: "48px", left: "2%", "border-radius": "10px", padding: "4px 10px", "line-height": "1.3", "white-space": "normal", "max-width": "70%" } }] });
-    const person = "binary_sensor." + fcam.split(".")[1] + "_person_occupancy";
-    if (this._hass.states[person]) els.push({ type: "conditional", conditions: [{ condition: "state", entity: person, state: "on" }],
-      elements: [{ type: "state-label", entity: person, prefix: "🧍 Persona: ",
-        style: { ...pill, top: "12%", right: "2%", left: "auto", "background-color": "rgba(220,38,38,0.85)", "font-weight": "600" } }] });
-    if (els.length) cfg.elements = [{ type: "custom:advanced-camera-card-conditional", conditions: [{ condition: "view", views: ["live"] }], elements: els }];
+    cfg.live.controls.ptz = { ...cfg.live.controls.ptz, mode: "off" };
   }
   async _mountGraph(container, entity) {
     try {
@@ -775,6 +786,16 @@ class VictureCard extends HTMLElement {
     const conn = ids.connected && hass.states[ids.connected];
     r.getElementById("dot").className = "dot" + (conn && conn.state === "on" ? " on" : "");
     this._updateGraphHeader();
+    if (this._ovAlert) {
+      const h = this._hass, cfg = this._config;
+      const val = (e, extra = []) => { const st = e && h.states[e]; const v = st && st.state; return v && !["unknown", "unavailable", "", ...extra].includes(v) ? v : ""; };
+      const a = val(cfg.alert_entity), d = val(cfg.description_entity, ["Nessuna descrizione"]);
+      const pe = "binary_sensor." + cfg.frigate_camera.split(".")[1] + "_person_occupancy";
+      this._ovAlert.textContent = a ? "🔔 " + a : ""; this._ovAlert.classList.toggle("show", !!a);
+      this._ovDesc.textContent = d ? "🤖 " + d : ""; this._ovDesc.classList.toggle("show", !!d);
+      const p = h.states[pe] && h.states[pe].state === "on";
+      this._ovPerson.textContent = p ? "🧍 Persona" : ""; this._ovPerson.classList.toggle("show", p);
+    }
     if (this._camkbps) {
       const kb = ids.kbps && hass.states[ids.kbps];
       const kok = kb && kb.state && kb.state !== "unavailable" && !isNaN(+kb.state);
