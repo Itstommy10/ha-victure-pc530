@@ -180,6 +180,8 @@ class VictureCard extends HTMLElement {
 
   _build() {
     const root = this.shadowRoot || this.attachShadow({ mode: "open" });
+    // Telefono: schermo stretto -> layout compatto (video libero, comandi raccolti, scritte sotto il video)
+    const mob = this._mobile = !!(window.matchMedia && window.matchMedia("(max-width: 600px)").matches);
     this.style.setProperty("--vc-max-w", this._config.max_width || "520px");
     if (this._config.camera_height) this.style.setProperty("--vc-cam-max", this._config.camera_height);
     else this.style.removeProperty("--vc-cam-max");
@@ -352,9 +354,33 @@ class VictureCard extends HTMLElement {
         .sbar{display:flex;gap:8px;align-items:center;margin-top:4px}
         .saddslot{padding:8px 14px;border:1px dashed var(--divider-color);border-radius:10px;background:transparent;color:var(--primary-text-color);cursor:pointer}
         .sbar .zsave{margin-left:auto}
+        #stack > *,.leftcol{min-width:0}
+        .childgrid{box-sizing:border-box}
+        .childgrid > *{overflow:hidden}
+        .hkb{display:none;font-size:.75rem;font-weight:600;color:var(--secondary-text-color);white-space:nowrap}
+        /* telefono */
+        ha-card.mob{--v-pad:8px}
+        .mob .hdr{padding:8px 12px 4px}
+        .mob .hkb{display:inline}
+        .mob .camwrap{margin:2px 6px 6px;border-radius:10px}
+        .mob .camkbps{display:none}
+        .mob .camzoom{top:auto;bottom:10px;left:10px;right:auto;margin-top:0}
+        .mob .camzoom .zin,.mob .camzoom .zout{display:none}
+        .mob .camzoom .zbtn{width:32px;height:32px}
+        .mob .camzoom .zbtn ha-icon{--mdc-icon-size:18px}
+        .mob .childgrid.swgrid,.mob .childgrid.selgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+        .mob .section{margin:6px var(--v-pad)}
+        .mob .sect{padding:11px 12px}
+        .camtxt.mob{position:static;max-width:none;margin:0 8px 6px;pointer-events:auto;gap:6px}
+        .camtxt.mob.notlive{display:none}
+        .camtxt.mob .camov{color:var(--primary-text-color);background:color-mix(in srgb,var(--primary-color) 9%,transparent);font-size:13px}
+        .camtxt.mob .camperson{color:#fff;background:rgba(220,38,38,.9)}
+        .camtxt.mob .camalert{white-space:normal;border-radius:10px}
+        .camtxt.mob .camdesc{-webkit-line-clamp:2;cursor:pointer}
+        .camtxt.mob .camdesc.open{-webkit-line-clamp:unset}
       </style>
-      <ha-card>
-        <div class="hdr"><span class="t" id="title"></span><span class="dot" id="dot"></span></div>
+      <ha-card class="${mob ? "mob" : ""}">
+        <div class="hdr"><span class="t" id="title"></span><span class="hkb" id="hkb"></span><span class="dot" id="dot"></span></div>
         <div id="stack"></div>
         <div class="footer"><span class="link" id="synclink"><ha-icon icon="mdi:clock-check-outline" style="--mdc-icon-size:18px"></ha-icon> Sincronizza ora</span></div>
       </ha-card>`;
@@ -377,9 +403,11 @@ class VictureCard extends HTMLElement {
       this._mountCamera(cw);
       const kbl = document.createElement("div"); kbl.className = "camkbps"; cw.appendChild(kbl); this._camkbps = kbl;
       if (this._config.frigate_camera) {
-        const box = document.createElement("div"); box.className = "camtxt"; cw.appendChild(box);
+        const box = document.createElement("div"); box.className = "camtxt" + (mob ? " mob" : "");
+        (mob ? leftcol : cw).appendChild(box);
         const mk = (cls) => { const d = document.createElement("div"); d.className = "camov " + cls; box.appendChild(d); return d; };
         this._ovPerson = mk("camperson"); this._ovAlert = mk("camalert"); this._ovDesc = mk("camdesc");
+        if (mob) this._ovDesc.addEventListener("click", () => this._ovDesc.classList.toggle("open"));
         // Fuori dalla diretta (clip, registrazioni, galleria) scritte e pulsanti della card si nascondono.
         if (this._viewTimer) clearInterval(this._viewTimer);
         this._viewTimer = setInterval(() => {
@@ -387,6 +415,7 @@ class VictureCard extends HTMLElement {
           let v = "live";
           try { v = this._camCard._controller.getViewManager().getView().view || "live"; } catch (e) {}
           cw.classList.toggle("notlive", v !== "live");
+          if (mob) box.classList.toggle("notlive", v !== "live");
         }, 500);
       }
       const zc = document.createElement("div"); zc.className = "camzoom";
@@ -423,7 +452,8 @@ class VictureCard extends HTMLElement {
         } else {
           const g = document.createElement("div"); g.className = "childgrid swgrid";
           body.appendChild(g);
-          this._embed(g, SW_ORDER.map(([k]) => this._switchConf(sstyle, ids[k], this._shortName(ids[k]))));
+          const SHORT = { led: "Spia LED", record: "Audio", track: "Inseguimento", cam_on: "Telecamera" };
+          this._embed(g, SW_ORDER.map(([k]) => this._switchConf(sstyle, ids[k], mob ? SHORT[k] : this._shortName(ids[k]))));
         }
 
       } else if (key === "impostazioni") {
@@ -531,7 +561,18 @@ class VictureCard extends HTMLElement {
       status_bar: { position: "bottom", style: "overlay", items: { title: { enabled: true } } },
       dimensions: { aspect_ratio_mode: "dynamic", aspect_ratio: "16:9" },
     };
+    if (this._mobile) {
+      // telefono: niente barra del titolo sul video (il nome e' gia' sopra), zoom con due dita, PTZ piu' piccolo
+      cfg.status_bar.items.title.enabled = false;
+      cfg.live.zoomable = true;
+      cfg.menu.style = "hidden";
+      cfg.menu.buttons.expand.enabled = false;
+      cfg.menu.buttons.image.enabled = false;
+    }
     if (fcam) this._frigatize(cfg, fcam);
+    if (this._mobile) {
+      cfg.live.controls.ptz.style = Object.assign({}, cfg.live.controls.ptz.style || {}, { transform: "scale(0.78)", "transform-origin": "bottom right" });
+    }
     try {
       const helpers = await window.loadCardHelpers();
       const el = helpers.createCardElement(cfg);
@@ -555,18 +596,19 @@ class VictureCard extends HTMLElement {
     cfg.view = { triggers: { show_trigger_status: true, filter_selected_camera: true, untrigger_delay_seconds: 15,
       actions: { trigger: "media", untrigger: "default", interaction_mode: "all" } } };
     cfg.cameras_global = { media: { type: "events", events_type: "snapshots" } };
-    cfg.live.controls.thumbnails = { mode: "right", size: 100 };
-    cfg.menu.style = "hover-card";
+    const mob = this._mobile;
+    cfg.live.controls.thumbnails = mob ? { mode: "none" } : { mode: "right", size: 100 };
+    cfg.menu.style = mob ? "hidden" : "hover-card";
     Object.assign(cfg.menu.buttons, {
       live: { enabled: true }, clips: { enabled: true }, snapshots: { enabled: true },
       recordings: { enabled: true }, timeline: { enabled: true },
     });
-    cfg.live.controls.ptz = { mode: "on", hide_pan_tilt: false, hide_zoom: false, style: { bottom: "56px", right: "5%" } };
+    cfg.live.controls.ptz = { mode: "on", hide_pan_tilt: false, hide_zoom: false, style: mob ? { bottom: "8px", right: "6px" } : { bottom: "56px", right: "5%" } };
     // Visualizzatore clip come le card telecamere della montagna: frecce ai lati per scorrere le clip,
     // scorrimento a slide, riproduzione automatica; dal menu "Live" si torna alla diretta.
     cfg.media_viewer = {
       auto_play: ["selected", "visible"], auto_pause: ["unselected"], transition_effect: "slide",
-      controls: { next_previous: { style: "chevrons", size: 32 }, thumbnails: { mode: "right", size: 100 }, timeline: { mode: "none" } },
+      controls: { next_previous: { style: "chevrons", size: mob ? 26 : 32 }, thumbnails: mob ? { mode: "bottom", size: 56 } : { mode: "right", size: 100 }, timeline: { mode: "none" } },
     };
     // Pulsanti sul video come le card telecamere della montagna: in diretta una freccia a sinistra apre le
     // clip; nelle clip/registrazioni un pulsante rosso in alto a destra riporta alla diretta.
@@ -828,6 +870,7 @@ class VictureCard extends HTMLElement {
       const kok = kb && kb.state && kb.state !== "unavailable" && !isNaN(+kb.state);
       this._camkbps.textContent = kok ? ("⚡ " + Math.round(+kb.state) + " kbit/s") : "";
       this._camkbps.style.display = kok ? "" : "none";
+      const hk = r.getElementById("hkb"); if (hk) hk.textContent = kok ? ("⚡ " + Math.round(+kb.state) + " kbit/s") : "";
     }
     { const v = this._camVideo(); const want = "scale(" + (this._zoom || 1) + ")"; if (v && v.style.transform !== want) { v.style.transformOrigin = "center center"; v.style.transform = want; } }
     const cs = hass.states[ids.camera];
