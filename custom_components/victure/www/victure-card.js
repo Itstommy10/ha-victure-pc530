@@ -376,8 +376,10 @@ class VictureCard extends HTMLElement {
         .camtxt.mob .camov{color:var(--primary-text-color);background:color-mix(in srgb,var(--primary-color) 9%,transparent);font-size:13px}
         .camtxt.mob .camperson{color:#fff;background:rgba(220,38,38,.9)}
         .camtxt.mob .camalert{white-space:normal;border-radius:10px}
-        .camtxt.mob .camdesc{-webkit-line-clamp:2;cursor:pointer}
-        .camtxt.mob .camdesc.open{-webkit-line-clamp:unset}
+        .camtxt.mob .camdesc{-webkit-line-clamp:unset;cursor:pointer}
+        .camtxt.mob .camdesc.show{display:block}
+        .camtxt.mob .camdesc span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+        .camtxt.mob .camdesc.open span{display:block}
       </style>
       <ha-card class="${mob ? "mob" : ""}">
         <div class="hdr"><span class="t" id="title"></span><span class="hkb" id="hkb"></span><span class="dot" id="dot"></span></div>
@@ -608,7 +610,7 @@ class VictureCard extends HTMLElement {
     // scorrimento a slide, riproduzione automatica; dal menu "Live" si torna alla diretta.
     cfg.media_viewer = {
       auto_play: ["selected", "visible"], auto_pause: ["unselected"], transition_effect: "slide",
-      controls: { next_previous: { style: "chevrons", size: mob ? 26 : 32 }, thumbnails: mob ? { mode: "bottom", size: 56 } : { mode: "right", size: 100 }, timeline: { mode: "none" } },
+      controls: { next_previous: { style: "chevrons", size: 32 }, thumbnails: mob ? { mode: "below", size: 75 } : { mode: "right", size: 100 }, timeline: { mode: "none" } },
     };
     // Pulsanti sul video come le card telecamere della montagna: in diretta una freccia a sinistra apre le
     // clip; nelle clip/registrazioni un pulsante rosso in alto a destra riporta alla diretta.
@@ -861,7 +863,9 @@ class VictureCard extends HTMLElement {
       const a = val(cfg.alert_entity), d = val(cfg.description_entity, ["Nessuna descrizione"]);
       const pe = "binary_sensor." + cfg.frigate_camera.split(".")[1] + "_person_occupancy";
       this._ovAlert.textContent = a ? "🔔 " + a : ""; this._ovAlert.classList.toggle("show", !!a);
-      this._ovDesc.textContent = d ? "🤖 " + d : ""; this._ovDesc.classList.toggle("show", !!d);
+      const dt = d ? "🤖 " + d : "";
+      if (this._mobile) { let sp = this._ovDesc.firstElementChild; if (!sp) { this._ovDesc.textContent = ""; sp = document.createElement("span"); this._ovDesc.appendChild(sp); } sp.textContent = dt; }
+      else this._ovDesc.textContent = dt; this._ovDesc.classList.toggle("show", !!d);
       const p = h.states[pe] && h.states[pe].state === "on";
       this._ovPerson.textContent = p ? "🧍 Persona" : ""; this._ovPerson.classList.toggle("show", p);
     }
