@@ -167,6 +167,21 @@ description_entity: input_text.soggiorno_ultima_descrizione  # facoltativo: scri
 
 Il nome della camera in Frigate viene preso da `frigate_camera` (`camera.soggiorno` → `soggiorno`).
 
+### Sul telefono
+
+Su schermi larghi fino a 600 px la card passa da sola a un layout compatto, per lasciare spazio al video:
+
+- **menu a scomparsa**: sul video resta solo il pulsante con il diaframma; un tocco apre la fila con
+  diretta, clip, foto, registrazioni, timeline, schermo intero e audio, un altro tocco la richiude;
+- **niente barra del titolo né miniature** sul video in diretta (il nome è già nell'intestazione);
+  nelle clip le miniature compaiono sotto il video;
+- **scritte sotto il video**: «Persona», ultimo avviso e descrizione AI (2 righe, si apre tutta con un tocco);
+- **kbit/s nell'intestazione**, accanto al nome;
+- **PTZ più piccolo** in basso a destra, **zoom con due dita**, microfono piccolo in basso a sinistra;
+- **interruttori su 2 colonne** con nomi brevi (Spia LED, Audio, Inseguimento, Telecamera).
+
+Su PC e tablet la disposizione resta quella descritta sopra.
+
 ## ⭐ Storico stelle
 
 [![Star History Chart](https://api.star-history.com/svg?repos=Itstommy10/ha-victure-pc530&type=Date)](https://star-history.com/#Itstommy10/ha-victure-pc530&Date)
