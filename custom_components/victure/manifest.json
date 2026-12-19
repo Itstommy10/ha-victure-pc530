@@ -3,6 +3,7 @@
   "name": "Victure PC530",
   "codeowners": ["@Itstommy10"],
   "config_flow": true,
+  "dependencies": ["frontend", "http"],
   "documentation": "https://github.com/Itstommy10/ha-victure-pc530",
   "integration_type": "device",
   "iot_class": "local_polling",

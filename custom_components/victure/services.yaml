@@ -65,7 +65,7 @@ say_audio:
   fields:
     audio:
       name: Audio (base64)
-      description: Dati audio in base64 (eventuale prefisso data: ammesso).
+      description: "Dati audio in base64 (eventuale prefisso data: ammesso)."
       required: true
       selector: {text: {multiline: true}}
     content_type:
